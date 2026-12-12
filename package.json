@@ -9,6 +9,7 @@
     "crawl": "node src/index.js --crawl",
     "dry-run": "node src/index.js --dry-run",
     "send-test": "node src/index.js --send-empty",
+    "web": "node src/server.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

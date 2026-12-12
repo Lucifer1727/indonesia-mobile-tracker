@@ -45,12 +45,21 @@ Optional **Repository Variables** (Settings → Secrets and variables → Action
 - Manual trigger anytime: Actions tab → `Daily phone launch crawl` → **Run workflow**.
 - Set `send_empty: true` in workflow dispatch (or `SEND_EMPTY_EMAIL=true`) to trigger a test email even when there are 0 new launches.
 
-## Vercel alternative
+## Vercel Live Updates Page + Cron
 
-1. `vercel import` this repo
-2. Add the same env vars in the Vercel dashboard (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFY_EMAIL`, optional `CRON_SECRET`)
-3. `vercel.json` defines a daily cron hitting `/api/cron`
-4. NOTE: Vercel serverless has no persistent disk (`state/last_seen.json` is read-only there), so GitHub Actions is recommended for exact daily deduplication.
+This repo also includes a live web dashboard ([public/index.html](public/index.html)) backed by `/api/launches` ([api/launches.js](api/launches.js)):
+
+1. Import this repo on [Vercel](https://vercel.com/new) (no build step or framework needed)
+2. Open your deployed Vercel URL `/` to view live smartphone launches & variants across Indonesia, Philippines, Malaysia, and Global feeds (with market/brand/type/search filters and live refresh)
+3. Optional: add `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFY_EMAIL`, and `CRON_SECRET` env vars in the Vercel dashboard for the daily `/api/cron` job defined in `vercel.json`
+4. NOTE: Vercel serverless has no persistent disk (`state/last_seen.json` is read-only there), so keep GitHub Actions enabled for exact daily email deduplication, while Vercel serves the live dashboard!
+
+Preview the Vercel live page locally anytime:
+
+```bash
+npm run web
+# open http://localhost:3000
+```
 
 ## Add / remove sites or brands
 

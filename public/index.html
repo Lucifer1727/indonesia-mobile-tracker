@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indonesia & Philippines Mobile Launch Tracker — Live</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --id: #ef4444;
+      --ph: #3b82f6;
+      --my: #14b8a6;
+      --global: #64748b;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --indigo: #818cf8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .dot.loading {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+      animation: pulse 1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    .btn:hover { background: var(--surface-2); border-color: #3b4d68; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; border-color: #60a5fa; }
+    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .toolbar {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.active {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+
+    .controls input, .controls select {
+      padding: 9px 12px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--global);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3b4d68;
+    }
+
+    .card.market-ID { border-top-color: var(--id); }
+    .card.market-PH { border-top-color: var(--ph); }
+    .card.market-MY { border-top-color: var(--my); }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-market-ID { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-market-PH { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge-market-MY { background: rgba(20, 184, 166, 0.16); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.35); }
+    .badge-market-GLOBAL { background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.4); }
+
+    .badge-launch { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-variant { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-brand { background: rgba(129, 140, 248, 0.15); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.35); }
+    .badge-new { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-seen { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .card-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .card-title a:hover {
+      color: #93c5fd;
+      text-decoration: underline;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-snippet {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-keywords {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(38, 50, 68, 0.7);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .empty, .error-box {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .error-box {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    details.diagnostics {
+      margin-top: 24px;
+      background: rgba(17, 24, 39, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    details.diagnostics summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .diag-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="eyebrow">
+          <span class="dot loading" id="statusDot"></span>
+          <span id="statusText">Connecting to live feeds...</span>
+        </div>
+        <h1>📱 Indonesia &amp; Philippines Phone Launch Live Board</h1>
+        <p class="subtitle">Real-time smartphone launches &amp; variants across all major and local brands</p>
+      </div>
+      <div class="actions">
+        <label class="toggle-label">
+          <input type="checkbox" id="autoRefresh" checked />
+          Auto-refresh (5m)
+        </label>
+        <button class="btn btn-primary" id="refreshBtn" type="button">↻ Refresh Live</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-label">Matched Launches</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-value" style="color:#f87171" id="kpiID">—</div>
+        <div class="kpi-label">🇮🇩 Indonesia</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-value" style="color:#60a5fa" id="kpiPH">—</div>
+        <div class="kpi-label">🇵🇭 Philippines</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-value" style="color:#fbbf24" id="kpiVariant">—</div>
+        <div class="kpi-label">🎨 Variants</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-value" style="color:#34d399" id="kpiUnseen">—</div>
+        <div class="kpi-label">✨ Not Yet Emailed</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="pills" id="marketPills">
+        <button class="pill active" data-market="ALL" type="button">All Markets</button>
+        <button class="pill" data-market="ID" type="button">🇮🇩 Indonesia</button>
+        <button class="pill" data-market="PH" type="button">🇵🇭 Philippines</button>
+        <button class="pill" data-market="MY" type="button">🇲🇾 Malaysia</button>
+        <button class="pill" data-market="GLOBAL" type="button">🌏 Global</button>
+      </div>
+      <div class="controls">
+        <input type="search" id="searchInput" placeholder="Search phone model, brand, source..." />
+        <select id="brandSelect">
+          <option value="ALL">All Brands</option>
+        </select>
+        <select id="kindSelect">
+          <option value="ALL">All Types</option>
+          <option value="NEW_LAUNCH">New Launches Only</option>
+          <option value="VARIANT">Variants Only</option>
+        </select>
+        <select id="ageSelect">
+          <option value="24">Last 24 hours</option>
+          <option value="48" selected>Last 48 hours</option>
+          <option value="72">Last 72 hours</option>
+          <option value="168">Last 7 days</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="resultCount">Loading articles...</span>
+      <span id="lastUpdated"></span>
+    </div>
+
+    <main id="feedContainer">
+      <div class="empty">Crawling Indonesian, Philippine, Malaysian &amp; global tech sources...</div>
+    </main>
+
+    <details class="diagnostics" id="diagnostics">
+      <summary>Feed Diagnostics &amp; Crawler Status</summary>
+      <div id="diagContent" style="margin-top:8px;">Waiting for first crawl...</div>
+    </details>
+  </div>
+
+  <script>
+    const MARKET_LABEL = {
+      ID: "🇮🇩 Indonesia",
+      PH: "🇵🇭 Philippines",
+      MY: "🇲🇾 Malaysia",
+      GLOBAL: "🌏 Global",
+    };
+
+    const state = {
+      items: [],
+      errors: [],
+      meta: null,
+      market: "ALL",
+      brand: "ALL",
+      kind: "ALL",
+      search: "",
+      maxAge: 48,
+      timerId: null,
+    };
+
+    const els = {
+      dot: document.getElementById("statusDot"),
+      statusText: document.getElementById("statusText"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      autoRefresh: document.getElementById("autoRefresh"),
+      kpiTotal: document.getElementById("kpiTotal"),
+      kpiID: document.getElementById("kpiID"),
+      kpiPH: document.getElementById("kpiPH"),
+      kpiVariant: document.getElementById("kpiVariant"),
+      kpiUnseen: document.getElementById("kpiUnseen"),
+      marketPills: document.getElementById("marketPills"),
+      searchInput: document.getElementById("searchInput"),
+      brandSelect: document.getElementById("brandSelect"),
+      kindSelect: document.getElementById("kindSelect"),
+      ageSelect: document.getElementById("ageSelect"),
+      resultCount: document.getElementById("resultCount"),
+      lastUpdated: document.getElementById("lastUpdated"),
+      feedContainer: document.getElementById("feedContainer"),
+      diagContent: document.getElementById("diagContent"),
+    };
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "#";
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "Recently detected";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function populateBrandDropdown(items, brandsTracked) {
+      const counts = new Map();
+      for (const item of items) {
+        for (const b of item.brands || []) {
+          counts.set(b, (counts.get(b) || 0) + 1);
+        }
+      }
+      const allBrands = Array.from(new Set([...(brandsTracked || []), ...counts.keys()])).sort((a, b) => {
+        const diff = (counts.get(b) || 0) - (counts.get(a) || 0);
+        return diff !== 0 ? diff : a.localeCompare(b);
+      });
+
+      const current = state.brand;
+      els.brandSelect.innerHTML = `<option value="ALL">All Brands (${allBrands.length})</option>` +
+        allBrands.map((b) => {
+          const c = counts.get(b) || 0;
+          return `<option value="${esc(b)}">${esc(b)}${c ? ` (${c})` : ""}</option>`;
+        }).join("");
+      els.brandSelect.value = allBrands.includes(current) ? current : "ALL";
+      state.brand = els.brandSelect.value;
+    }
+
+    function renderKpis(items) {
+      els.kpiTotal.textContent = items.length;
+      els.kpiID.textContent = items.filter((i) => i.market === "ID").length;
+      els.kpiPH.textContent = items.filter((i) => i.market === "PH").length;
+      els.kpiVariant.textContent = items.filter((i) => i.kind === "VARIANT").length;
+      els.kpiUnseen.textContent = items.filter((i) => !i.alreadySeen).length;
+    }
+
+    function renderList() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.items.filter((item) => {
+        if (state.market !== "ALL" && item.market !== state.market) return false;
+        if (state.kind !== "ALL" && item.kind !== state.kind) return false;
+        if (state.brand !== "ALL" && !(item.brands || []).includes(state.brand)) return false;
+        if (q) {
+          const hay = `${item.title} ${item.snippet} ${item.source} ${(item.brands || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      els.resultCount.textContent = `Showing ${filtered.length} of ${state.items.length} matched launches`;
+
+      if (!filtered.length) {
+        els.feedContainer.innerHTML = `<div class="empty">No launches match the current filters. Try switching markets or expanding the time window.</div>`;
+        return;
+      }
+
+      els.feedContainer.innerHTML = `<div class="grid">${filtered.map((item) => {
+        const market = item.market || "GLOBAL";
+        const marketBadge = `<span class="badge badge-market-${esc(market)}">${MARKET_LABEL[market] || esc(market)}</span>`;
+        const kindBadge = item.kind === "VARIANT"
+          ? `<span class="badge badge-variant">NEW VARIANT</span>`
+          : `<span class="badge badge-launch">NEW LAUNCH</span>`;
+        const seenBadge = item.alreadySeen
+          ? `<span class="badge badge-seen">Emailed</span>`
+          : `<span class="badge badge-new">NEW</span>`;
+        const brandBadges = (item.brands || []).slice(0, 3)
+          .map((b) => `<span class="badge badge-brand">${esc(b)}</span>`)
+          .join("");
+        const snippet = item.snippet ? `<p class="card-snippet">${esc(item.snippet)}</p>` : "";
+        const keywords = (item.matched || []).length
+          ? `<div class="card-keywords">Matched: ${esc(item.matched.join(", "))}</div>`
+          : "";
+
+        return `
+          <article class="card market-${esc(market)}">
+            <div class="badges">${marketBadge}${kindBadge}${seenBadge}${brandBadges}</div>
+            <h2 class="card-title">
+              <a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a>
+            </h2>
+            <div class="card-meta"><strong>${esc(item.source)}</strong> &middot; ${esc(formatDate(item.pubDate))}</div>
+            ${snippet}
+            ${keywords}
+          </article>`;
+      }).join("")}</div>`;
+    }
+
+    function renderDiagnostics(data) {
+      const errs = data.errors || [];
+      const errHtml = errs.length
+        ? `<ul class="diag-list">${errs.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`
+        : `<div style="margin-top:6px;color:#86efac;">All crawled feeds responded without errors.</div>`;
+      els.diagContent.innerHTML = `
+        <div>Sources succeeded: <strong>${data.sourcesSucceeded} / ${data.sourcesAttempted}</strong> &middot; Articles scanned: <strong>${data.totalFetched}</strong> &middot; Last email state run: <strong>${esc(data.lastEmailStateRun ? formatDate(data.lastEmailStateRun) : "N/A")}</strong></div>
+        ${errHtml}
+      `;
+    }
+
+    async function loadLaunches(forceFresh = false) {
+      els.dot.classList.add("loading");
+      els.statusText.textContent = forceFresh ? "Refreshing live feeds..." : "Fetching latest launches...";
+      els.refreshBtn.disabled = true;
+
+      try {
+        const params = new URLSearchParams({ maxAge: String(state.maxAge) });
+        if (forceFresh) params.set("fresh", "1");
+
+        const res = await fetch(`/api/launches?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        state.items = data.items || [];
+        state.errors = data.errors || [];
+        state.meta = data;
+
+        populateBrandDropdown(state.items, data.brandsTracked);
+        renderKpis(state.items);
+        renderList();
+        renderDiagnostics(data);
+
+        els.dot.classList.remove("loading");
+        els.statusText.textContent = `Live · ${data.sourcesSucceeded}/${data.sourcesAttempted} sources`;
+        els.lastUpdated.textContent = `Updated ${formatDate(data.generatedAt)}`;
+      } catch (err) {
+        els.dot.classList.remove("loading");
+        els.statusText.textContent = "Error loading live feed";
+        els.feedContainer.innerHTML = `<div class="error-box">Failed to fetch live updates: ${esc(err.message)}</div>`;
+      } finally {
+        els.refreshBtn.disabled = false;
+      }
+    }
+
+    function resetAutoRefresh() {
+      if (state.timerId) clearInterval(state.timerId);
+      if (els.autoRefresh.checked) {
+        state.timerId = setInterval(() => loadLaunches(true), 5 * 60 * 1000);
+      }
+    }
+
+    els.marketPills.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-market]");
+      if (!btn) return;
+      state.market = btn.dataset.market;
+      for (const p of els.marketPills.querySelectorAll(".pill")) {
+        p.classList.toggle("active", p === btn);
+      }
+      renderList();
+    });
+
+    els.searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderList();
+    });
+
+    els.brandSelect.addEventListener("change", (e) => {
+      state.brand = e.target.value;
+      renderList();
+    });
+
+    els.kindSelect.addEventListener("change", (e) => {
+      state.kind = e.target.value;
+      renderList();
+    });
+
+    els.ageSelect.addEventListener("change", (e) => {
+      state.maxAge = Number(e.target.value) || 48;
+      loadLaunches(true);
+    });
+
+    els.refreshBtn.addEventListener("click", () => loadLaunches(true));
+    els.autoRefresh.addEventListener("change", resetAutoRefresh);
+
+    loadLaunches(false);
+    resetAutoRefresh();
+  </script>
+</body>
+</html>
