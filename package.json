@@ -1,12 +1,14 @@
 {
-  "name": "ph-phone-launch-tracker",
-  "version": "1.0.0",
-  "description": "Daily crawler for new phone launches in Philippines, Indonesia and Malaysia. Sends Gmail digest.",
+  "name": "id-ph-phone-launch-tracker",
+  "version": "1.1.0",
+  "description": "Daily crawler for new phone launches across Indonesia, Philippines, and Malaysia for all major and local brands. Sends custom Gmail digest.",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "crawl": "node src/index.js --crawl",
+    "dry-run": "node src/index.js --dry-run",
+    "send-test": "node src/index.js --send-empty",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

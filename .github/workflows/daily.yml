@@ -2,7 +2,7 @@ name: Daily phone launch crawl
 
 on:
   schedule:
-    # 05:30 UTC = 11:00 IST (Asia/Kolkata) daily, plus 06:30 UTC backup.
+    # 05:30 UTC = 12:30 WIB / 13:30 PHT / 11:00 IST daily, plus 06:30 UTC backup.
     # Backup is harmless: seen-state dedupe means it only emails if the first run missed.
     - cron: "30 5 * * *"
     - cron: "30 6 * * *"
@@ -10,6 +10,10 @@ on:
     inputs:
       send_empty:
         description: "Send email even if no new items (test)"
+        required: false
+        default: "false"
+      dry_run:
+        description: "Dry run only (do not email or commit state)"
         required: false
         default: "false"
 
@@ -33,6 +37,7 @@ jobs:
       - run: npm ci
 
       - name: Check email secrets
+        if: ${{ github.event.inputs.dry_run != 'true' }}
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
@@ -45,10 +50,15 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          COUNTRIES: ${{ vars.COUNTRIES }}
+          MAIL_TITLE: ${{ vars.MAIL_TITLE }}
+          MAIL_SUBJECT_PREFIX: ${{ vars.MAIL_SUBJECT_PREFIX }}
           SEND_EMPTY_EMAIL: ${{ github.event.inputs.send_empty == 'true' && 'true' || 'false' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && 'true' || 'false' }}
         run: npm start
 
       - name: Save updated state
+        if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
           git config user.name "phone-tracker-bot"
           git config user.email "phone-tracker-bot@users.noreply.github.com"
