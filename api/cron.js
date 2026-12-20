@@ -1,4 +1,4 @@
-import { runDaily } from "../src/index.js";
+import { runDaily } from "../src/daily.js";
 
 export default async function handler(req, res) {
   // Optional protection: set CRON_SECRET env and call /api/cron?secret=xxx

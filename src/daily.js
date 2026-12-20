@@ -102,7 +102,7 @@ function parseCliArgs(argv) {
   };
 }
 
-// Run directly: `node src/index.js`
+// Run directly: `node src/daily.js`
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   runDaily(parseCliArgs(process.argv.slice(2)))
     .then(() => process.exit(0))

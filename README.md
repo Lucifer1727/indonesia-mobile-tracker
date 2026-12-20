@@ -8,7 +8,7 @@ Daily crawler that monitors **Indonesia** and **Philippines** mobile tech media 
 GitHub Actions (daily 05:30 & 06:30 UTC)  OR  Vercel Cron (daily)
         |
         v
-src/index.js
+src/daily.js
   1. Fetch RSS + HTML from ID, PH, MY, and GSMArena sources (50+ sites/brand portals)
   2. Match all smartphone brands (global, Chinese, Indonesian & Philippine local brands)
   3. Filter by launch/variant keywords (EN, ID, MY) and exclude non-phone gadgets
@@ -79,7 +79,7 @@ npm start
 npm run dry-run
 
 # Dry run + generate local preview.html to inspect the email design:
-node src/index.js --dry-run --preview
+node src/daily.js --dry-run --preview
 
 # Force send email even with 0 new items:
 npm run send-test
@@ -95,7 +95,7 @@ npm test
 - `src/filter.js` — country-aware launch/variant/brand classifier
 - `src/state.js` — dedupe state load/save
 - `src/mailer.js` — custom grouped HTML + plain-text Gmail digest
-- `src/index.js` — orchestrator + CLI flags
+- `src/daily.js` — orchestrator + CLI flags
 - `api/cron.js` — Vercel cron handler
 - `state/last_seen.json` — seen URLs (auto-updated)
 - `test/*.test.js` — unit tests for filtering and custom email rendering
